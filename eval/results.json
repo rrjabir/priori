@@ -1,0 +1,56 @@
+{
+  "Duplicates (Stack Exchange)": {
+    "n": 557,
+    "keyword": {
+      "recall": 0.459,
+      "mrr": 0.284,
+      "ndcg": 0.322
+    },
+    "semantic": {
+      "recall": 0.583,
+      "mrr": 0.369,
+      "ndcg": 0.418
+    },
+    "hybrid": {
+      "recall": 0.627,
+      "mrr": 0.394,
+      "ndcg": 0.447
+    }
+  },
+  "Concepts (paraphrased)": {
+    "n": 42,
+    "keyword": {
+      "recall": 0.405,
+      "mrr": 0.182,
+      "ndcg": 0.235
+    },
+    "semantic": {
+      "recall": 0.143,
+      "mrr": 0.036,
+      "ndcg": 0.061
+    },
+    "hybrid": {
+      "recall": 0.476,
+      "mrr": 0.312,
+      "ndcg": 0.353
+    }
+  },
+  "How-to (library docs)": {
+    "n": 22,
+    "keyword": {
+      "recall": 0.466,
+      "mrr": 0.325,
+      "ndcg": 0.326
+    },
+    "semantic": {
+      "recall": 0.554,
+      "mrr": 0.613,
+      "ndcg": 0.479
+    },
+    "hybrid": {
+      "recall": 0.604,
+      "mrr": 0.529,
+      "ndcg": 0.473
+    }
+  }
+}

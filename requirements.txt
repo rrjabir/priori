@@ -1,0 +1,6 @@
+# web app (also what the Hugging Face Space installs)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+numpy>=1.26
+fastembed>=0.4
+huggingface_hub>=0.23
