@@ -4,7 +4,7 @@
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-**Live demo:** [huggingface.co/spaces/rrjabir/priori](https://huggingface.co/spaces/rrjabir/priori)
+**Live demo:** [priori-k1ok.onrender.com](https://priori-k1ok.onrender.com) (free hosting: the first search after a quiet period can take up to a minute while the server wakes up)
 
 General web search is noisy for technical questions: you get SEO blog posts before the paper,
 the Stack Exchange answer or the documentation page you actually need. **Priori** searches only
