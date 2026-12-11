@@ -2,7 +2,9 @@
 
 Prerequisite: `hf auth login` (or set HF_TOKEN) with a token that has write access.
 
-Usage: python deploy/deploy_hf.py --user <hf-username> [--space priori] [--dataset priori-index]
+Usage: python deploy/deploy_hf.py --user <hf-username> [--index-only] [--space priori] [--dataset priori-index]
+
+Note: Hugging Face now requires a PRO plan for Docker Spaces; with --index-only the app is hosted elsewhere (Render).
 """
 from __future__ import annotations
 
@@ -42,6 +44,7 @@ def main():
     ap.add_argument("--space", default="priori")
     ap.add_argument("--dataset", default="priori-index")
     ap.add_argument("--github", default="")
+    ap.add_argument("--index-only", action="store_true", help="only upload the index (for Render/Docker hosting)")
     args = ap.parse_args()
     api = HfApi()
     ds_id, space_id = f"{args.user}/{args.dataset}", f"{args.user}/{args.space}"
@@ -50,6 +53,9 @@ def main():
     api.create_repo(ds_id, repo_type="dataset", exist_ok=True)
     api.upload_folder(repo_id=ds_id, repo_type="dataset", folder_path=str(ROOT / "data" / "index"),
                       commit_message="Update search index")
+    if args.index_only:
+        print(f"Done: https://huggingface.co/datasets/{ds_id}")
+        return
 
     print(f"Uploading app to space {space_id}")
     api.create_repo(space_id, repo_type="space", space_sdk="docker", exist_ok=True)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import os
 import json
 import re
 import sqlite3
@@ -45,7 +46,8 @@ class SearchEngine:
         index_dir = Path(index_dir)
         self.con = sqlite3.connect(f"file:{index_dir / 'search.db'}?mode=ro", uri=True, check_same_thread=False)
         self.con.row_factory = sqlite3.Row
-        self.E = np.load(index_dir / "embeddings.npy").astype(np.float32)
+        # kept as float16 (half the memory: fits small free hosting plans); scored in float32 chunks
+        self.E = np.load(index_dir / "embeddings.npy").astype(np.float16)
         self.type_of = np.array([r[0] for r in self.con.execute("SELECT type FROM docs ORDER BY rowid")])
         self.info = json.loads((index_dir / "info.json").read_text(encoding="utf-8"))
         assert len(self.type_of) == len(self.E), "embeddings and database are out of sync - rebuild the index"
@@ -56,7 +58,7 @@ class SearchEngine:
     def model(self):
         if self._model is None:
             from fastembed import TextEmbedding
-            self._model = TextEmbedding(MODEL)
+            self._model = TextEmbedding(MODEL, threads=int(os.environ.get("EMBED_THREADS", "0")) or None)
         return self._model
 
     @lru_cache(maxsize=2048)
@@ -76,8 +78,14 @@ class SearchEngine:
         args = (match, type_, k) if type_ else (match, k)
         return [r[0] for r in self.con.execute(sql, args)]
 
+    @lru_cache(maxsize=16)
+    def _scores(self, q: str) -> np.ndarray:
+        """Cosine similarity of the query with every document (vectors are pre-normalised)."""
+        v = self._qvec(q)
+        return np.concatenate([self.E[i:i + 8192].astype(np.float32) @ v for i in range(0, len(self.E), 8192)])
+
     def semantic(self, q: str, k: int = CANDIDATES, type_: str | None = None) -> list[int]:
-        scores = self.E @ self._qvec(q)
+        scores = self._scores(q)
         if type_:
             scores = np.where(self.type_of == type_, scores, -np.inf)
         k = min(k, len(scores))

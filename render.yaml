@@ -1,0 +1,13 @@
+# Render Blueprint: Render → New → Blueprint → pick this repo → Apply.
+services:
+  - type: web
+    name: priori
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: EMBED_THREADS
+        value: "1"

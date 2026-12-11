@@ -122,13 +122,17 @@ The API is documented at `/api/docs`. Example:
 
 ## Deploy
 
-The app runs as a [Hugging Face Docker Space](https://huggingface.co/docs/hub/spaces-sdks-docker);
-the prebuilt index is stored in a Hugging Face dataset repo and downloaded at build time.
+The app runs in Docker on [Render](https://render.com)'s free plan, using the
+[`render.yaml`](render.yaml) blueprint. The prebuilt index (SQLite + embeddings, ~250 MB) is too big for
+GitHub, so it lives in a public Hugging Face dataset repo and is downloaded when the image is built:
 
 ```bash
 hf auth login
-python deploy/deploy_hf.py --user <your-hf-username> --github https://github.com/rrjabir/priori
+python deploy/deploy_hf.py --user <your-hf-username> --index-only   # upload data/index to the Hub
 ```
+
+Then in Render: **New → Blueprint →** pick this repository **→ Apply**. The free plan sleeps after
+15 minutes without traffic, so the first request after a pause takes about a minute.
 
 ## Project layout
 
@@ -137,8 +141,9 @@ pipeline/   data collectors (arXiv, Stack Exchange, Wikipedia, docs) and the ind
 app/        search engine core (search.py), FastAPI server (main.py), web UI (static/)
 eval/       evaluation script and results
 tests/      unit tests for the search core
-deploy/     Hugging Face deployment script
-Dockerfile  container for the Space
+deploy/     uploads the index to the Hugging Face Hub
+Dockerfile  container for Render (or any Docker host)
+render.yaml Render blueprint
 ```
 
 ## Data and licenses
